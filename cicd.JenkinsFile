@@ -13,18 +13,18 @@ pipeline {
     }
 
     environment {
-        GIT_REPO_URL    = 'https://github.com/nsalifu/cicd-service.git'  // <-- put your repo URL here
+        GIT_REPO_URL    = 'https://github.com/nsalifu/cicd-service.git'
         GIT_BRANCH_NAME = 'main'
         GIT_CREDENTIALS = 'nsalifu-github-acc'
-        BASE_VERSION   = '1.0'                                  // bump manually for releases
-        IMAGE_TAG       = "${BASE_VERSION}-${env.BUILD_NUMBER}"  // e.g. 1.0-42
-        DOCKERHUB_REPO  = 'nsalifu'                              // Docker Hub account
+        BASE_VERSION   = '1.0'                                 
+        IMAGE_TAG       = "${BASE_VERSION}-${env.BUILD_NUMBER}"  
+        DOCKERHUB_REPO  = 'nsalifu'                              
         SERVICE_NAME    = 'cicd-service'
-        IMAGE_NAME      = "${DOCKERHUB_REPO}/${SERVICE_NAME}"    // nsalifu/cicd-service
+        IMAGE_NAME      = "${DOCKERHUB_REPO}/${SERVICE_NAME}"   
         REMOTE_USER     = 'test'
         REMOTE_HOST     = '212.132.115.76'
         REMOTE_DIR      = '/home/test/deploy-cicd'
-        COMPOSE_FILE    = 'docker-compose.yml'                   // path of the compose file in the repo
+        COMPOSE_FILE    = 'docker-compose.yml'                 
     }
 
     stages {
@@ -43,7 +43,6 @@ pipeline {
             }
         }
 
-        // No separate Maven stage: the multi-stage Dockerfile builds the JAR itself.
         stage('Build Image') {
             steps {
                 sh "docker build --pull -t ${IMAGE_NAME}:${IMAGE_TAG} -t ${IMAGE_NAME}:latest ."
@@ -90,7 +89,6 @@ pipeline {
     post {
         always {
             sh "docker logout || true"
-            // Free disk on the Jenkins agent
             sh "docker rmi ${IMAGE_NAME}:${IMAGE_TAG} ${IMAGE_NAME}:latest || true"
         }
         success {
